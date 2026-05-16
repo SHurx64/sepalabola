@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grafana Dashboards</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header svg { flex-shrink: 0; }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: #8b949e;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 1rem 2rem 0;
+      border-bottom: 1px solid #30363d;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: #8b949e;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab:hover { color: #f0f6fc; background: #1c2128; }
+
+    .tab.active {
+      color: #f78166;
+      background: #161b22;
+      border-color: #30363d;
+      position: relative;
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0; right: 0;
+      height: 1px;
+      background: #161b22;
+    }
+
+    .content {
+      padding: 1.5rem 2rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .dashboard-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .dashboard-card:hover { border-color: #58a6ff; }
+
+    .card-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .card-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #e6edf3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #3fb950;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #8b949e;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-icon:hover {
+      background: #21262d;
+      color: #f0f6fc;
+      border-color: #58a6ff;
+    }
+
+    iframe {
+      width: 100%;
+      border: none;
+      display: block;
+      background: #0d1117;
+    }
+
+    .placeholder {
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #484f58;
+    }
+
+    .placeholder svg { opacity: 0.4; }
+    .placeholder p { font-size: 0.8rem; }
+
+    .single-view { display: none; }
+
+    .single-view.active {
+      display: block;
+    }
+
+    .single-view iframe {
+      height: calc(100vh - 160px);
+      border-radius: 8px;
+      border: 1px solid #30363d;
+    }
+
+    .hidden { display: none !important; }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #21262d;
+      color: #8b949e;
+      border: 1px solid #30363d;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="#f78166" stroke-width="1.5"/>
+    <path d="M12 6v6l4 2" stroke="#f78166" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <h1>Monitor de Dashboards</h1>
+    <p>Grafana Cloud — vista centralizada</p>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" onclick="showTab('grid', this)">Vista general</button>
+  <!-- Las pestañas individuales se generan con JS -->
+</div>
+
+<div class="content">
+
+  <!-- ══════════════════════════════════════════════════
+       AQUÍ DEFINES TUS DASHBOARDS
+       Edita este array: agrega o quita objetos según necesites
+  ════════════════════════════════════════════════════ -->
+  <script>
+    const dashboards = [
+      {
+        id: "dash1",
+        title: "Datos IoT",
+        description: "datosiot.grafana.net",
+        url: "https://datosiot.grafana.net/public-dashboards/201c9fb2fe374a7dabf77b08a1d4fff3",
+        height: 500,
+      },
+      // {
+      //   id: "dash2",
+      //   title: "Dashboard 2",
+      //   description: "Descripción",
+      //   url: "https://datosiot.grafana.net/public-dashboards/OTRO_ID",
+      //   height: 500,
+      // },
+      // Agrega más dashboards aquí...
+    ];
+  </script>
+
+  <div id="grid-view" class="dashboard-grid"></div>
+  <div id="single-views"></div>
+
+</div>
+
+<script>
+  function buildUI() {
+    const grid = document.getElementById('grid-view');
+    const singles = document.getElementById('single-views');
+    const tabsEl = document.getElementById('tabs');
+
+    dashboards.forEach(d => {
+      // Tarjeta en grid
+      const card = document.createElement('div');
+      card.className = 'dashboard-card';
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title">
+            <span class="status-dot"></span>
+            ${d.title}
+          </span>
+          <div class="card-actions">
+            <span class="badge">${d.description}</span>
+            <button class="btn-icon" onclick="showTab('${d.id}', null)" title="Pantalla completa">
+              ⛶ Expandir
+            </button>
+            <a class="btn-icon" href="${d.url}" target="_blank" title="Abrir en Grafana">
+              ↗ Grafana
+            </a>
+          </div>
+        </div>
+        <iframe src="${d.url}" height="${d.height}" title="${d.title}" loading="lazy"
+          allow="fullscreen"></iframe>
+      `;
+      grid.appendChild(card);
+
+      // Vista individual
+      const single = document.createElement('div');
+      single.id = `view-${d.id}`;
+      single.className = 'single-view';
+      single.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+          <span style="font-size:0.95rem; font-weight:600; color:#e6edf3;">${d.title}</span>
+          <div style="display:flex; gap:8px;">
+            <a class="btn-icon" href="${d.url}" target="_blank">↗ Abrir en Grafana</a>
+            <button class="btn-icon" onclick="showTab('grid', null)">← Volver</button>
+          </div>
+        </div>
+        <iframe src="${d.url}" title="${d.title}" allow="fullscreen"></iframe>
+      `;
+      singles.appendChild(single);
+
+      // Pestaña
+      const tab = document.createElement('button');
+      tab.className = 'tab';
+      tab.textContent = d.title;
+      tab.setAttribute('data-tab', d.id);
+      tab.onclick = function() { showTab(d.id, this); };
+      tabsEl.appendChild(tab);
+    });
+  }
+
+  function showTab(id, clickedTab) {
+    // Tabs visuales
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (clickedTab) {
+      clickedTab.classList.add('active');
+    } else {
+      const match = document.querySelector(`[data-tab="${id}"]`);
+      if (match) match.classList.add('active');
+      else document.querySelector('.tab').classList.add('active');
+    }
+
+    // Contenido
+    const grid = document.getElementById('grid-view');
+    document.querySelectorAll('.single-view').forEach(v => v.classList.remove('active'));
+
+    if (id === 'grid') {
+      grid.style.display = '';
+    } else {
+      grid.style.display = 'none';
+      const target = document.getElementById(`view-${id}`);
+      if (target) target.classList.add('active');
+    }
+  }
+
+  buildUI();
+</script>
+
+</body>
+</html>
